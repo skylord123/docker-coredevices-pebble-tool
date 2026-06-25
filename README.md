@@ -86,7 +86,7 @@ Your built `.pbw` file will appear in the `build/` directory, owned by your user
 
 **How it works:**
 - The `--user` flag ensures files created in the build directory match your user ID, so you can edit and manage them normally
-- `-e HOME=/tmp` provides a writable home directory for pebble-tool's temporary files and settings
+- `-e HOME=/tmp` provides a writable home directory for pebble-tool's temporary files and settings; the entrypoint symlinks both the XDG path (`~/.local/share/pebble-sdk`) and the legacy path (`~/.pebble-sdk`) to the pre-installed SDK
 - The `-v $(shell pwd):/pebble` mount makes your current project directory available inside the container
 - Everything runs in an isolated container with all dependencies pre-installed
 

@@ -44,7 +44,7 @@ RUN pebble sdk install latest
 # Make the SDK and tools accessible by all users
 # This allows running with --user flag for CI environments
 USER root
-RUN chmod -R a+rwX /home/pebble/.pebble-sdk && \
+RUN chmod -R a+rwX /home/pebble/.local/share/pebble-sdk && \
     chmod -R a+rX /home/pebble/.local
 
 # Add entrypoint script
