@@ -7,10 +7,16 @@ Docker container for building Pebble watch apps using the [Core Devices pebble-t
 This container provides a ready-to-use build environment for Pebble smartwatch applications. It includes:
 
 - Debian Bookworm slim base (minimal footprint with glibc compatibility)
-- Python 3 with pebble-tool installed via [uv](https://github.com/astral-sh/uv)
-- Latest Pebble SDK pre-installed (including ARM cross-compiler toolchain)
-- Node.js and npm for JavaScript/Rocky.js apps
+- Python 3 with pebble-tool 5.0.x installed via [uv](https://github.com/astral-sh/uv)
+- Latest Pebble SDK pre-installed via `pebble sdk install latest` (per [developer.repebble.com/sdk](https://developer.repebble.com/sdk/); currently [4.17](https://developer.repebble.com/sdk/changelogs/4.17/)), including ARM cross-compiler toolchain
+- Node.js and npm for JavaScript apps
+- QEMU runtime libraries (SDL2) for emulator support
 - Common build tools (make, git)
+
+### SDK notes
+
+- **Emulator**: Running `pebble install --emulator` inside Docker requires host display forwarding (X11/Wayland). This image is primarily intended for **CI builds**.
+- Projects targeting a specific SDK line can install it at runtime (`pebble sdk install <version>`) or pin the Docker image tag (see below once SDK-version tags are published).
 
 ## Quick Start
 
@@ -86,7 +92,7 @@ Your built `.pbw` file will appear in the `build/` directory, owned by your user
 
 **How it works:**
 - The `--user` flag ensures files created in the build directory match your user ID, so you can edit and manage them normally
-- `-e HOME=/tmp` provides a writable home directory for pebble-tool's temporary files and settings
+- `-e HOME=/tmp` provides a writable home directory for pebble-tool's temporary files and settings; the entrypoint symlinks both the XDG path (`~/.local/share/pebble-sdk`) and the legacy path (`~/.pebble-sdk`) to the pre-installed SDK
 - The `-v $(shell pwd):/pebble` mount makes your current project directory available inside the container
 - Everything runs in an isolated container with all dependencies pre-installed
 
