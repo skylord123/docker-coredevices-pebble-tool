@@ -38,8 +38,11 @@ ENV PATH="/home/pebble/.local/bin:${PATH}"
 # Install pebble-tool (includes all dependencies like pypkjs, sh, etc.)
 RUN uv tool install pebble-tool
 
-# Install the latest Pebble SDK
-RUN pebble sdk install latest
+# Install the latest Pebble SDK. Newer pebble-tool releases follow the XDG
+# spec and install to ~/.local/share/pebble-sdk unless the legacy directory
+# already exists, so create it first to keep the SDK at the path the
+# entrypoint and permission fixes expect.
+RUN mkdir -p /home/pebble/.pebble-sdk && pebble sdk install latest
 
 # Make the SDK and tools accessible by all users
 # This allows running with --user flag for CI environments

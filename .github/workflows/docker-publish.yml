@@ -27,10 +27,19 @@ jobs:
     permissions:
       contents: read
       packages: write
+      actions: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      # GitHub disables scheduled workflows after 60 days without repository
+      # activity; re-enabling the workflow on every run resets that timer so
+      # the weekly rebuild keeps picking up new pebble-tool and SDK releases
+      - name: Keep the scheduled rebuild alive
+        run: gh api -X PUT repos/${{ github.repository }}/actions/workflows/docker-publish.yml/enable
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
