@@ -88,6 +88,37 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+  # Tag the pushed image with the pebble-tool and SDK versions it contains,
+  # so users can pin an older toolchain (e.g. :tool-5.0.39 or :sdk-4.33.1).
+  # The versions are only known after the build since the SDK installs at
+  # image build time.
+  version-tags:
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    permissions:
+      packages: write
+
+    steps:
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push version tags
+        run: |
+          IMAGE=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          docker pull $IMAGE:latest
+          TOOL=$(docker run --rm $IMAGE:latest pebble --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+          SDK=$(docker run --rm $IMAGE:latest ls -1 /home/pebble/.pebble-sdk/SDKs | grep -v '^current$' | head -1)
+          echo "tool=$TOOL sdk=$SDK"
+          for TAG in "tool-$TOOL" "sdk-$SDK"; do
+            docker tag $IMAGE:latest "$IMAGE:$TAG"
+            docker push "$IMAGE:$TAG"
+          done
+
   # Test the built image
   test:
     runs-on: ubuntu-latest
